@@ -6,9 +6,11 @@ import java.awt.Color;     // Les couleurs
 public class Jeu extends JPanel { // Jeu hérite de JPanel : c'est une toile + notre code
 
     // --- ATTRIBUTS (gardent leur valeur d'une image à l'autre) ---
-    private int x = 100;     // Position horizontale du carré
-    private int y = 100;     // Position verticale du carré
-    private int vitesse = 2; // Positif = droite, négatif = gauche
+    private int x = 100;            // Position horizontale du carré
+    private int y = 100;            // Position verticale du carré
+    private final int taille = 50;  // Côté du carré (final = constant)
+    private int vitesseX = 2;       // Positif = droite, négatif = gauche
+    private int vitesseY = 1;       // Positif = bas, négatif = haut
 
     // --- CONSTRUCTEUR : exécuté une seule fois, lors du "new Jeu()" ---
     public Jeu() {
@@ -20,14 +22,23 @@ public class Jeu extends JPanel { // Jeu hérite de JPanel : c'est une toile + n
         new Thread(() -> {
             while (true) {
                 // 1. MISE À JOUR
-                x += vitesse;
+                x += vitesseX;
+                y += vitesseY;
 
-                // Rebond sur les bords gauche et droit : on inverse le sens
-                if (x + 50 >= getWidth()) {
-                    vitesse = -vitesse;
+                // Rebond horizontal
+                if (x + taille >= getWidth()) {
+                    vitesseX = -vitesseX;
                 }
                 else if (x <= 0) {
-                    vitesse = -vitesse;
+                    vitesseX = -vitesseX;
+                }
+
+                // Rebond vertical (if séparé : le carré peut toucher un coin)
+                if (y + taille >= getHeight()) {
+                    vitesseY = -vitesseY;
+                }
+                else if (y <= 0) {
+                    vitesseY = -vitesseY;
                 }
 
                 // 2. DESSIN
@@ -55,7 +66,7 @@ public class Jeu extends JPanel { // Jeu hérite de JPanel : c'est une toile + n
         g.fillOval(0, 50, 40, 40);
 
         g.setColor(Color.ORANGE);
-        g.drawRect(x, y, 50, 50);
-        g.fillRect(x, y, 50, 50);
+        g.drawRect(x, y, taille, taille);
+        g.fillRect(x, y, taille, taille);
     }
 }
