@@ -1,16 +1,19 @@
-import javax.swing.JFrame; // La fenêtre (le cadre)
+import javax.swing.*; // Importe toutes les classes de Swing (fenêtres, panneaux…)
 
-/* Point de départ du programme : crée la fenêtre */
+/* Point de départ du programme : crée la fenêtre et y place le jeu */
 public class Main {
 
     public static void main(String[] args) {
         System.out.println("Bonjour");
 
-        JFrame fenetre = new JFrame();       // Crée un objet fenêtre
-        fenetre.setTitle("JEU 1");           // Texte de la barre du haut
-        fenetre.setSize(350, 250);           // Largeur, hauteur en pixels
-        fenetre.setLocationRelativeTo(null); // Centre la fenêtre sur l'écran
-        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // ✕ = quitter le programme
-        fenetre.setVisible(true);            // Affiche la fenêtre (toujours en dernier)
+        JFrame fenetre = new JFrame();
+        fenetre.setTitle("JEU 1");
+        fenetre.setSize(350, 250);
+        fenetre.setLocationRelativeTo(null);
+        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        fenetre.add(new Jeu()); // Crée la toile du jeu et la pose dans la fenêtre
+
+        fenetre.setVisible(true);
     }
 }
