@@ -6,8 +6,9 @@ import java.awt.Color;     // Les couleurs
 public class Jeu extends JPanel { // Jeu hérite de JPanel : c'est une toile + notre code
 
     // --- ATTRIBUTS (gardent leur valeur d'une image à l'autre) ---
-    private int x = 100; // Position horizontale du carré
-    private int y = 100; // Position verticale du carré
+    private int x = 100;     // Position horizontale du carré
+    private int y = 100;     // Position verticale du carré
+    private int vitesse = 2; // Positif = droite, négatif = gauche
 
     // --- CONSTRUCTEUR : exécuté une seule fois, lors du "new Jeu()" ---
     public Jeu() {
@@ -19,7 +20,15 @@ public class Jeu extends JPanel { // Jeu hérite de JPanel : c'est une toile + n
         new Thread(() -> {
             while (true) {
                 // 1. MISE À JOUR
-                x += 2; // Le carré avance de 2 pixels vers la droite
+                x += vitesse;
+
+                // Rebond sur les bords gauche et droit : on inverse le sens
+                if (x + 50 >= getWidth()) {
+                    vitesse = -vitesse;
+                }
+                else if (x <= 0) {
+                    vitesse = -vitesse;
+                }
 
                 // 2. DESSIN
                 repaint();
