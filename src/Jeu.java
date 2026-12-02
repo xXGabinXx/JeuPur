@@ -2,27 +2,51 @@ import javax.swing.JPanel; // La toile sur laquelle on dessine
 import java.awt.Graphics;  // Le "pinceau" qui dessine les formes
 import java.awt.Color;     // Les couleurs
 
-/* Contient tout le jeu : réglages et dessin */
+/* Contient tout le jeu : réglages, boucle de jeu, dessin */
 public class Jeu extends JPanel { // Jeu hérite de JPanel : c'est une toile + notre code
 
-    // Constructeur : exécuté une seule fois, lors du "new Jeu()"
+    // --- ATTRIBUTS (gardent leur valeur d'une image à l'autre) ---
+    private int x = 100; // Position horizontale du carré
+    private int y = 100; // Position verticale du carré
+
+    // --- CONSTRUCTEUR : exécuté une seule fois, lors du "new Jeu()" ---
     public Jeu() {
-        setBackground(Color.BLACK); // Couleur de fond de la toile
+        setBackground(Color.BLACK);
     }
 
-    // Appelée par Java à chaque fois que la toile doit être affichée
+    // --- BOUCLE DE JEU : tourne dans un thread parallèle ---
+    public void demarrer() {
+        new Thread(() -> {
+            while (true) {
+                // 1. MISE À JOUR
+                x += 2; // Le carré avance de 2 pixels vers la droite
+
+                // 2. DESSIN
+                repaint();
+
+                // 3. ATTENTE : 16 ms → environ 60 images/seconde
+                try {
+                    Thread.sleep(16);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }).start();
+    }
+
+    // --- DESSIN : appelé par Java à chaque repaint() ---
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g); // Efface et peint le fond
+        super.paintComponent(g);
 
         g.setColor(Color.WHITE);
-        g.drawString("Score : 0", 0, 10); // Texte (y = bas du texte)
+        g.drawString("Score : 0", 0, 10);
 
         g.setColor(Color.BLUE);
-        g.fillOval(0, 50, 40, 40);        // Cercle plein
+        g.fillOval(0, 50, 40, 40);
 
         g.setColor(Color.ORANGE);
-        g.drawRect(100, 100, 50, 50);     // Contour de carré
-        g.fillRect(25, 100, 50, 50);      // Carré plein
+        g.drawRect(x, y, 50, 50);
+        g.fillRect(x, y, 50, 50);
     }
 }

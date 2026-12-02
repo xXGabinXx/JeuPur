@@ -1,6 +1,6 @@
 import javax.swing.*; // Importe toutes les classes de Swing (fenêtres, panneaux…)
 
-/* Point de départ du programme : crée la fenêtre et y place le jeu */
+/* Point de départ du programme : crée la fenêtre, y place le jeu et le démarre */
 public class Main {
 
     public static void main(String[] args) {
@@ -12,8 +12,11 @@ public class Main {
         fenetre.setLocationRelativeTo(null);
         fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        fenetre.add(new Jeu()); // Crée la toile du jeu et la pose dans la fenêtre
+        Jeu toile = new Jeu(); // Type Jeu pour pouvoir appeler demarrer()
+        fenetre.add(toile);
 
         fenetre.setVisible(true);
+
+        toile.demarrer(); // Lance la boucle de jeu (animation)
     }
 }
