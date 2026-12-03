@@ -20,6 +20,8 @@ java -cp out Main
 |---|---|
 | ← → ↑ ↓ | Déplacer le carré (deux flèches = diagonale) |
 
+**But :** toucher le cercle bleu avec le carré orange. Chaque cercle attrapé rapporte 1 point et le cercle réapparaît ailleurs.
+
 ## Structure
 
 | Fichier | Rôle |
@@ -38,7 +40,4 @@ Chaque étape correspond à un commit : `git log` pour les voir, `git checkout <
 5. **Rebond** : collisions avec les bords, `vitesse = -vitesse`
 6. **Rebond sur 4 bords** : deux axes indépendants, attribut `final`
 7. **Clavier** : interface `KeyListener`, état des touches en `boolean`, focus, blocage contre les bords
-
-## Prochaine étape
-
-Collision entre deux objets et hasard : attraper le cercle bleu pour marquer des points.
+8. **Mini-jeu « attrape le cercle »** : collision boîte contre boîte (`&&`), `java.util.Random`, score affiché avec `"Score : " + score`

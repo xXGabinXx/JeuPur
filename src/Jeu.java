@@ -3,28 +3,41 @@ import java.awt.Graphics;           // Le "pinceau" qui dessine les formes
 import java.awt.Color;              // Les couleurs
 import java.awt.event.KeyEvent;     // Informations sur une touche (quelle touche, etc.)
 import java.awt.event.KeyListener;  // Interface pour réagir au clavier
+import java.util.Random;            // Générateur de nombres aléatoires
 
 /* Contient tout le jeu : réglages, boucle de jeu, dessin, clavier */
 // extends JPanel : Jeu hérite de JPanel (c'est une toile)
 // implements KeyListener : Jeu s'engage à fournir les 3 méthodes du clavier
 public class Jeu extends JPanel implements KeyListener {
 
-    // --- ATTRIBUTS ---
+    // ========== ATTRIBUTS ==========
     // Déclarés dans la classe : ils gardent leur valeur d'une image à l'autre
     // private : seule la classe Jeu peut les modifier
+    // final : la valeur ne peut plus changer après la déclaration
+
+    // --- Le carré (joueur) ---
     private int x = 100;            // Position horizontale du carré (coin haut gauche, 0 = bord gauche)
     private int y = 100;            // Position verticale du carré (coin haut gauche, 0 = bord haut)
-    private final int taille = 50;  // Côté du carré en pixels ; final = ne peut plus être modifié
+    private final int taille = 50;  // Côté du carré en pixels
     private final int vitesse = 4;  // Pixels parcourus par image quand une flèche est enfoncée
 
-    // État des flèches : true = enfoncée, false = relâchée
+    // --- Les flèches : true = enfoncée, false = relâchée ---
     // Mis à jour par le clavier, lus par la boucle de jeu
     private boolean gauche = false;
     private boolean droite = false;
     private boolean haut = false;
     private boolean bas = false;
 
-    // --- CONSTRUCTEUR ---
+    // --- Le cercle (cible à attraper) ---
+    private int cercleX = 40;             // Position horizontale de départ (coin haut gauche du cercle)
+    private int cercleY = 120;            // Position verticale de départ
+    private final int tailleCercle = 40;  // Diamètre du cercle en pixels
+
+    // --- Le score et le hasard ---
+    private int score = 0;                       // Nombre de cercles attrapés
+    private final Random hasard = new Random();  // Générateur aléatoire, créé une seule fois
+
+    // ========== CONSTRUCTEUR ==========
     // Même nom que la classe, pas de type de retour
     // Exécuté une seule fois, automatiquement, lors du "new Jeu()"
     public Jeu() {
@@ -33,48 +46,43 @@ public class Jeu extends JPanel implements KeyListener {
         setFocusable(true);         // Autorise la toile à recevoir le clavier
     }
 
-    // --- BOUCLE DE JEU ---
+    // ========== BOUCLE DE JEU ==========
     // Lance la boucle dans un fil d'exécution parallèle (thread)
     // pour que la fenêtre reste libre de s'afficher pendant que le jeu tourne
     public void demarrer() {
         new Thread(() -> {       // Crée un thread ; la lambda () -> {…} est le code qu'il exécutera
             while (true) {       // Boucle infinie : tourne tant que le programme est ouvert
 
-                // 1. MISE À JOUR
+                // ----- 1. MISE À JOUR -----
 
-                // Déplacement selon les flèches enfoncées
-                // if séparés (pas else if) : deux flèches à la fois → diagonale
-                if (gauche) {        // Raccourci de "if (gauche == true)"
-                    x -= vitesse;    // Vers la gauche : x diminue
-                }
-                if (droite) {
-                    x += vitesse;    // Vers la droite : x augmente
-                }
-                if (haut) {
-                    y -= vitesse;    // Vers le haut : y diminue (en Swing, y augmente vers le bas)
-                }
-                if (bas) {
-                    y += vitesse;    // Vers le bas : y augmente
-                }
+                // a) Déplacement selon les flèches enfoncées
+                //    if séparés (pas else if) : deux flèches à la fois → diagonale
+                if (gauche) { x -= vitesse; }  // Vers la gauche : x diminue
+                if (droite) { x += vitesse; }  // Vers la droite : x augmente
+                if (haut)   { y -= vitesse; }  // Vers le haut : y diminue (en Swing, y augmente vers le bas)
+                if (bas)    { y += vitesse; }  // Vers le bas : y augmente
 
-                // Bords : on bloque le carré contre le bord au lieu de le laisser sortir
-                if (x < 0) {                    // Côté gauche (x) dépasse le bord gauche
-                    x = 0;                      // → collé au bord gauche
-                }
-                if (x + taille > getWidth()) {  // Côté droit (x + taille) dépasse le bord droit
-                    x = getWidth() - taille;    // → collé au bord droit
-                }
-                if (y < 0) {                    // Côté haut (y) dépasse le bord haut
-                    y = 0;                      // → collé au bord haut
-                }
-                if (y + taille > getHeight()) { // Côté bas (y + taille) dépasse le bord bas
-                    y = getHeight() - taille;   // → collé au bord bas
+                // b) Blocage contre les bords : le carré est collé au bord au lieu de sortir
+                if (x < 0) { x = 0; }                                             // Bord gauche
+                if (x + taille > getWidth()) { x = getWidth() - taille; }         // Bord droit
+                if (y < 0) { y = 0; }                                             // Bord haut
+                if (y + taille > getHeight()) { y = getHeight() - taille; }       // Bord bas
+
+                // c) Collision carré / cercle ("boîte contre boîte")
+                //    Le cercle est traité comme un carré de côté tailleCercle.
+                //    Les deux se touchent s'ils se chevauchent sur les DEUX axes à la fois (&&)
+                if (x < cercleX + tailleCercle      // Gauche du carré avant la droite du cercle
+                        && x + taille > cercleX     // Droite du carré après la gauche du cercle
+                        && y < cercleY + tailleCercle   // Haut du carré avant le bas du cercle
+                        && y + taille > cercleY) {      // Bas du carré après le haut du cercle
+                    score++;          // Cercle attrapé : +1 au score (raccourci de score += 1)
+                    placerCercle();   // Le cercle réapparaît ailleurs, au hasard
                 }
 
-                // 2. DESSIN
+                // ----- 2. DESSIN -----
                 repaint();       // Demande à Java de rappeler paintComponent()
 
-                // 3. ATTENTE
+                // ----- 3. ATTENTE -----
                 try {
                     Thread.sleep(16); // Pause de 16 ms → environ 60 images/seconde
                 } catch (InterruptedException e) {   // Erreur possible si le thread est interrompu
@@ -84,25 +92,37 @@ public class Jeu extends JPanel implements KeyListener {
         }).start();              // Démarre le thread (sans start(), rien ne se passe)
     }
 
-    // --- DESSIN ---
+    // ========== PLACER LE CERCLE AU HASARD ==========
+    // private : méthode interne, utilisée seulement par la classe Jeu
+    // Le cercle doit rester entièrement dans la toile :
+    //   cercleX + tailleCercle ≤ getWidth()  →  cercleX va de 0 à getWidth() - tailleCercle
+    // nextInt(n) renvoie un entier de 0 à n - 1, d'où le "+ 1" pour inclure la valeur maximale
+    private void placerCercle() {
+        cercleX = hasard.nextInt(getWidth() - tailleCercle + 1);   // Position horizontale aléatoire
+        cercleY = hasard.nextInt(getHeight() - tailleCercle + 1);  // Position verticale aléatoire
+    }
+
+    // ========== DESSIN ==========
     // Remplace la méthode de dessin de JPanel
     // Appelée par Java à chaque repaint() : on ne l'appelle jamais soi-même
     @Override // Indique qu'on remplace une méthode existante (vérifié par IntelliJ)
     protected void paintComponent(Graphics g) { // g = le pinceau fourni par Java
         super.paintComponent(g); // Version d'origine : efface l'image précédente et peint le fond
 
-        g.setColor(Color.WHITE);          // Couleur active : blanc
-        g.drawString("Score : 0", 0, 10); // Texte en (x=0, y=10) — y = bas du texte
+        // Score : "+" colle le texte et la valeur du nombre (concaténation)
+        g.setColor(Color.WHITE);
+        g.drawString("Score : " + score, 0, 20);  // Texte en (x=0, y=20) — y = bas du texte
 
-        g.setColor(Color.BLUE);           // Couleur active : bleu
-        g.fillOval(0, 50, 40, 40);        // Cercle plein : x, y, largeur, hauteur
+        // Cercle (cible) : x, y, largeur, hauteur
+        g.setColor(Color.BLUE);
+        g.fillOval(cercleX, cercleY, tailleCercle, tailleCercle);
 
-        g.setColor(Color.ORANGE);         // Couleur active : orange
-        g.drawRect(x, y, taille, taille); // Contour du carré, à la position actuelle
-        g.fillRect(x, y, taille, taille); // Carré plein, à la position actuelle (suit x et y)
+        // Carré (joueur), dessiné en dernier pour passer par-dessus le cercle
+        g.setColor(Color.ORANGE);
+        g.fillRect(x, y, taille, taille);
     }
 
-    // --- CLAVIER (méthodes imposées par l'interface KeyListener) ---
+    // ========== CLAVIER (méthodes imposées par l'interface KeyListener) ==========
 
     // Appelée quand une touche produit un caractère (lettres, chiffres)
     // Inutile pour un jeu : laissée vide, mais obligatoire à cause de l'interface
@@ -110,38 +130,22 @@ public class Jeu extends JPanel implements KeyListener {
     public void keyTyped(KeyEvent e) {
     }
 
-    // Appelée quand une touche est ENFONCÉE
-    // On ne déplace pas le carré ici : on mémorise juste l'état de la touche
+    // Appelée quand une touche est ENFONCÉE : on mémorise l'état, on ne déplace rien ici
+    // e = l'événement, e.getKeyCode() = code de la touche concernée
     @Override
-    public void keyPressed(KeyEvent e) {     // e = l'événement, contient la touche concernée
-        if (e.getKeyCode() == KeyEvent.VK_LEFT) {  // La touche enfoncée est-elle la flèche gauche ?
-            gauche = true;                         // → flèche gauche enfoncée
-        }
-        if (e.getKeyCode() == KeyEvent.VK_RIGHT) { // Flèche droite ?
-            droite = true;                         // → flèche droite enfoncée
-        }
-        if (e.getKeyCode() == KeyEvent.VK_UP) {    // Flèche haut ?
-            haut = true;                           // → flèche haut enfoncée
-        }
-        if (e.getKeyCode() == KeyEvent.VK_DOWN) {  // Flèche bas ?
-            bas = true;                            // → flèche bas enfoncée
-        }
+    public void keyPressed(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_LEFT)  { gauche = true; }  // Flèche gauche enfoncée
+        if (e.getKeyCode() == KeyEvent.VK_RIGHT) { droite = true; }  // Flèche droite enfoncée
+        if (e.getKeyCode() == KeyEvent.VK_UP)    { haut = true; }    // Flèche haut enfoncée
+        if (e.getKeyCode() == KeyEvent.VK_DOWN)  { bas = true; }     // Flèche bas enfoncée
     }
 
     // Appelée quand une touche est RELÂCHÉE
     @Override
     public void keyReleased(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_LEFT) {  // La touche relâchée est-elle la flèche gauche ?
-            gauche = false;                        // → flèche gauche relâchée
-        }
-        if (e.getKeyCode() == KeyEvent.VK_RIGHT) { // Flèche droite ?
-            droite = false;                        // → flèche droite relâchée
-        }
-        if (e.getKeyCode() == KeyEvent.VK_UP) {    // Flèche haut ?
-            haut = false;                          // → flèche haut relâchée
-        }
-        if (e.getKeyCode() == KeyEvent.VK_DOWN) {  // Flèche bas ?
-            bas = false;                           // → flèche bas relâchée
-        }
+        if (e.getKeyCode() == KeyEvent.VK_LEFT)  { gauche = false; } // Flèche gauche relâchée
+        if (e.getKeyCode() == KeyEvent.VK_RIGHT) { droite = false; } // Flèche droite relâchée
+        if (e.getKeyCode() == KeyEvent.VK_UP)    { haut = false; }   // Flèche haut relâchée
+        if (e.getKeyCode() == KeyEvent.VK_DOWN)  { bas = false; }    // Flèche bas relâchée
     }
 }
