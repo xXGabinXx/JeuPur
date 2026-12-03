@@ -20,7 +20,9 @@ java -cp out Main
 |---|---|
 | ← → ↑ ↓ | Déplacer le carré (deux flèches = diagonale) |
 
-**But :** toucher le cercle bleu avec le carré orange. Chaque cercle attrapé rapporte 1 point et le cercle réapparaît ailleurs.
+| Entrée | Rejouer (après le Game Over) |
+
+**But :** attraper un maximum de cercles bleus en 30 secondes. Chaque cercle attrapé rapporte 1 point et réapparaît ailleurs.
 
 ## Structure
 
@@ -41,3 +43,4 @@ Chaque étape correspond à un commit : `git log` pour les voir, `git checkout <
 6. **Rebond sur 4 bords** : deux axes indépendants, attribut `final`
 7. **Clavier** : interface `KeyListener`, état des touches en `boolean`, focus, blocage contre les bords
 8. **Mini-jeu « attrape le cercle »** : collision boîte contre boîte (`&&`), `java.util.Random`, score affiché avec `"Score : " + score`
+9. **Chrono et Game Over** : `System.currentTimeMillis()`, type `long`, division entière, état de partie (`enCours`), méthode `nouvellePartie()`
